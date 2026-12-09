@@ -1,0 +1,25 @@
+name: build-webapp
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          ref: 2e0157dd930767521e3f9ed1a7f61a7b59a0576d
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26.12.1"
+      - name: pnpm
+        run: npm i -g pnpm@12.15.0
+      - name: lockfile
+        run: pnpm install --lockfile-only --filter "{./apps/desktop}..." --ignore-scripts
+      - name: build
+        run: node apps/desktop/scripts/build-webapp.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-webapp
+          path: apps/desktop/dist-webapp
